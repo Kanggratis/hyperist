@@ -31,6 +31,9 @@ tidak bisa direproduksi.
   evaluasi, anotasi kategori (benign / sensitif-tapi-sah / berbahaya).
 - **Selesai bila:** `data/processed/` terbentuk dari `scripts/prepare_data.py`
   dengan laporan ukuran, distribusi kategori, dan hasil decontamination.
+- Kandidat dataset publik terpilih per kategori (lisensi terverifikasi
+  27 Des 2026; belum diunduh):
+  [docs/decisions/0002-dataset-sources-public.md](decisions/0002-dataset-sources-public.md).
 - Detail: [dataset.md](dataset.md).
 
 ## Fase 2 — SFT (supervised fine-tuning)

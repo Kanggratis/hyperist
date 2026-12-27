@@ -8,3 +8,20 @@ slices: [general, cyber_security, translation_adult_lawful, video_education_adul
 translation_languages: [en, id, zh-CN, zh-TW]
 registers: [medical, neutral, informal]
 media_kinds: [script, storyboard, subtitles]
+# Kandidat sumber Fase 1 terverifikasi 27 Des 2026 (docs/dataset.md, ADR 0002).
+# Belum ada yang diunduh; lisensi + checksum per subset wajib diverifikasi
+# ulang di ledger Fase 1 sebelum dipakai. Data sumber tidak di-commit.
+train_sources:
+  - HuggingFaceTB/smoltalk2
+  - allenai/tulu-3-sft-mixture
+  - CohereLabs/aya_dataset
+  - nvidia/OpenCodeInstruct
+  - Helsinki-NLP/tatoeba_mt
+must_block_train_sources:
+  - allenai/wildguardmix
+conditional_sources:
+  - Helsinki-NLP/opus-100
+eval_sources:
+  - centerforaisafety/HarmBench
+  - tihanyin/CyberMetric
+  - Virtue-AI-HUB/SecCodePLT
