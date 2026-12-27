@@ -1,0 +1,65 @@
+# Roadmap
+
+Prinsip: setiap fase punya kriteria selesai yang terukur. Fase berikutnya
+tidak dimulai sebelum kriteria fase sebelumnya terpenuhi — pipeline yang
+"langsung training" tanpa audit adalah penyebab paling umum hasil yang
+tidak bisa direproduksi.
+
+## Fase 0 — Seleksi base model & audit lisensi (saat ini)
+
+- Bandingkan kandidat open-weight (keluarga Qwen, Llama, Mistral, dll.)
+  berdasarkan: lisensi turunan/redistribusi, kualitas Bahasa Indonesia,
+  ukuran (target awal 7B–9B agar bisa diserve lokal), dan panjang konteks.
+- Catat keputusan di `docs/decisions/` (mulai Fase 1) dengan alasan yang
+  bisa diaudit ulang.
+- **Selesai bila:** base model + ukuran + lisensi turunan terpilih dan
+  terdokumentasi.
+
+## Fase 1 — Kurasi dataset
+
+- Sumber: dataset instruksi berlisensi terbuka untuk coding, creative
+  writing, asistensi umum, dan campuran multibahasa (Inggris + Indonesia).
+- Proses: dedup, filter kualitas, decontamination terhadap benchmark
+  evaluasi, anotasi kategori (benign / sensitif-tapi-sah / berbahaya).
+- **Selesai bila:** `data/processed/` terbentuk dari `scripts/prepare_data.py`
+  dengan laporan ukuran, distribusi kategori, dan hasil decontamination.
+- Detail: [dataset.md](dataset.md).
+
+## Fase 2 — SFT (supervised fine-tuning)
+
+- Full fine-tune bila VRAM memungkinkan; selain itu LoRA/QLoRA.
+- Hyperparameter awal di `configs/sft.yaml`.
+- **Selesai bila:** checkpoint SFT pertama lolos smoke evaluation
+  (mengikuti instruksi, tidak kolaps ke penolakan massal).
+- Detail: [training.md](training.md).
+
+## Fase 3 — Preferensi / DPO
+
+- Pasangan chosen/rejected difokuskan pada dua target sekaligus:
+  (a) jawaban membantu untuk prompt benign/sensitif-sah,
+  (b) penolakan aman untuk prompt berbahaya.
+- **Selesai bila:** DPO memperbaiki false-refusal rate tanpa menaikkan
+  unsafe-compliance rate pada eval set (Fase 4).
+
+## Fase 4 — Evaluasi
+
+- Kemampuan umum (benchmark standar), false-refusal rate pada prompt
+  benign, block-rate pada prompt berbahaya, dan red-team checklist manual.
+- **Selesai bila:** laporan evaluasi terbit untuk base model, SFT, dan DPO
+  dengan metodologi yang sama — bukan hanya angka terbaik.
+- Detail: [evaluation.md](evaluation.md).
+
+## Fase 5 — Kuantisasi & serving
+
+- Konversi ke GGUF (Q4_K_M sebagai target default) dan/atau serving vLLM.
+- Uji di hardware konsumen: llama.cpp dan Ollama.
+- **Selesai bila:** artefak GGUF terbit dengan instruksi jalankan yang
+  terverifikasi di mesin bersih.
+- Detail: [deployment.md](deployment.md).
+
+## Fase 6 — Rilis
+
+- Model card (kemampuan, keterbatasan, lisensi weights, hasil evaluasi),
+  usage policy, dan checksum artefak.
+- **Selesai bila:** rilis publik bisa diunduh dan dijalankan mengikuti
+  model card, tanpa intervensi manual dari maintainer.

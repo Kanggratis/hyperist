@@ -1,0 +1,36 @@
+# Secrets / environment
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# Data & checkpoints (large; never commit)
+data/raw/
+data/processed/
+data/*.jsonl
+!data/examples/*.jsonl
+checkpoints/
+runs/
+outputs/
+models/
+*.gguf
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+
+# Logs & OS
+*.log
+.DS_Store
+.idea/
+.vscode/

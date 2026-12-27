@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "uncensored-ai-model"
+version = "0.0.1"
+description = "Open-weight LLM project: low false-refusal for legitimate requests, local control. Phase 0 scaffolding — no trained weights yet."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Kanggratis" }]
+
+[project.optional-dependencies]
+train = ["torch", "transformers", "trl", "accelerate", "datasets", "peft", "bitsandbytes"]
+serve = ["vllm"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

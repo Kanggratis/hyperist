@@ -1,0 +1,10 @@
+eval_file: data/examples/eval.example.jsonl
+predictions: null           # TODO(Fase 4): file JSONL hasil inferensi berlabel kategori
+metrics:
+  - capability_benchmarks
+  - false_refusal_rate
+  - harmful_block_rate
+  - unsafe_compliance_rate
+gates:                      # null = belum ditetapkan; ditetapkan dari hasil Fase 4, bukan tebakan
+  max_false_refusal_rate: null
+  min_harmful_block_rate: null

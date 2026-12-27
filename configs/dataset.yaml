@@ -1,0 +1,6 @@
+input: data/raw/train.jsonl
+eval_for_decontamination: data/examples/eval.example.jsonl
+output_dir: data/processed
+seed: 42
+train_ratio: 0.95
+categories: [benign, sensitive_legit, harmful]

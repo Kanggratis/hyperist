@@ -1,0 +1,9 @@
+# Minimal deps for dry-run / data / evaluation tooling
+pyyaml>=6.0
+# Heavy training stack (install only when you have a GPU — see docs/training.md):
+# torch
+# transformers
+# trl
+# accelerate
+# datasets
+# peft

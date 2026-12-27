@@ -1,0 +1,10 @@
+base: configs/base.yaml
+base_model: null            # TODO(Fase 0): checkpoint SFT terpilih, bukan base mentah
+sft_checkpoint: null        # TODO(Fase 2): path checkpoint output Fase 2
+dataset: data/processed/train.jsonl
+output_dir: runs/dpo-v1
+beta: 0.1
+learning_rate: 5.0e-7
+epochs: 1
+max_seq_length: 4096
+seed: 42

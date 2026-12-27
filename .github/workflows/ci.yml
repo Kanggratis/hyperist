@@ -1,0 +1,19 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  dry-run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pyyaml pytest
+      - run: python -m compileall scripts tests
+      - run: python -m pytest -q
+      - run: |
+          python scripts/check_env.py
+          python scripts/prepare_data.py --dry-run
+          python scripts/train_sft.py --dry-run
+          python scripts/evaluate.py --dry-run
+          python scripts/serve.py --dry-run

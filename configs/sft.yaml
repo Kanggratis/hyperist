@@ -1,0 +1,15 @@
+base: configs/base.yaml
+base_model: null            # TODO(Fase 0): samakan dengan configs/base.yaml
+dataset: data/processed/train.jsonl
+output_dir: runs/sft-v1
+method: lora                # lora | qlora | full  (final setelah Fase 0)
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+learning_rate: 1.0e-4
+epochs: 3
+per_device_batch_size: 4
+gradient_accumulation_steps: 4
+max_seq_length: 4096
+seed: 42
