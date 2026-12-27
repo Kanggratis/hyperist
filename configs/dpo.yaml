@@ -1,5 +1,5 @@
 base: configs/base.yaml
-base_model: null            # TODO(Fase 0): checkpoint SFT terpilih, bukan base mentah
+base_model: null            # sengaja null: DPO mulai dari checkpoint SFT Fase 2 (turunan Qwen/Qwen3-14B-Base), bukan base mentah
 sft_checkpoint: null        # TODO(Fase 2): path checkpoint output Fase 2
 dataset: data/processed/train.jsonl
 output_dir: runs/dpo-v1

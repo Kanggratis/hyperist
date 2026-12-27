@@ -13,8 +13,10 @@ Fase 5 setelah Fase 4 lolos.
 
 ## Kuantisasi
 
-- Default rencana: **GGUF Q4_K_M** (keseimbangan ukuran/kualitas untuk
-  model 7B–9B di RAM 8–16 GB).
+- Default rencana: **GGUF Q4_K_M** (keseimbangan ukuran/kualitas). Untuk
+  base 14,8B Hyperist, estimasi perencanaan artefaknya sekitar 9 GB dengan
+  kebutuhan RAM/VRAM sekitar 16 GB ke atas; angka ini estimasi dan wajib
+  diverifikasi di Fase 5.
 - Setiap kuantisasi dievaluasi ulang ringan (false-refusal + smoke test)
   karena kuantisasi dapat mengubah perilaku penolakan.
 

@@ -58,7 +58,7 @@ lihat [docs/deployment.md](docs/deployment.md).
 
 | Fase | Target | Status |
 |---|---|---|
-| 0 | Seleksi base model open-source + audit lisensi turunan | Berjalan |
+| 0 | Seleksi base model open-source + audit lisensi turunan | Base terpilih: Qwen3-14B-Base |
 | 1 | Kurasi dataset (benign, coding, creative, multibahasa, slice cyber defensif + translation EN↔中文 + video edukasi non-grafis) | Belum mulai |
 | 2 | SFT (supervised fine-tuning) | Belum mulai |
 | 3 | Preferensi / DPO | Belum mulai |
@@ -78,16 +78,20 @@ Deployment: [docs/deployment.md](docs/deployment.md)
 Training beneran mensyaratkan hal-hal berikut, dan tidak ada satu pun yang
 diselesaikan oleh repo starter ini:
 
-- **Base model terpilih** beserta lisensi yang mengizinkan turunan/redistribusi
-  (cek per keluarga model — lisensi Qwen, Llama, dan Mistral berbeda-beda).
+- **Base model terpilih** — `Qwen/Qwen3-14B-Base` (checkpoint pretraining
+  resmi, 14,8B parameter) berlisensi Apache-2.0, terverifikasi di model
+  card dan file `LICENSE` resmi Hugging Face. Ini baru penguncian base
+  model: belum ada weights Hyperist yang dilatih atau dirilis.
 - **GPU yang memadai** — lihat estimasi VRAM di [docs/training.md](docs/training.md).
 - **Dataset** yang lolos audit lisensi dan decontamination terhadap benchmark.
-- **Keputusan ukuran model** (mis. 7B/8B untuk kemudahan serving lokal).
+- **Ukuran model** sudah dikunci ke kelas 14B untuk Fase 0; estimasi VRAM training/serving ada di [docs/training.md](docs/training.md) dan sifatnya estimasi perencanaan, bukan klaim perangkat tertentu.
 
 ## Lisensi
 
 Kode scaffolding di repo ini berlisensi MIT (lihat [LICENSE](LICENSE)).
-Lisensi weights hasil training (Fase 6) akan mengikuti lisensi base model dan
+Lisensi weights hasil training (Fase 6) akan mengikuti lisensi base model
+(Apache-2.0 untuk `Qwen/Qwen3-14B-Base`, dengan pemberitahuan LICENSE yang
+disyaratkan lisensi tersebut) dan
 dinyatakan terpisah di model card — **jangan berasumsi weights turunan bebas
 lisensi hanya karena kode scaffolding-nya MIT.**
 

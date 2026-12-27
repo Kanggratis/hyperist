@@ -1,7 +1,11 @@
-# Fase 0: keputusan ini diisi setelah audit lisensi. null = belum dipilih.
+# Fase 0: base model dikunci setelah audit lisensi di sumber resmi (org Qwen, Hugging Face).
+# Checkpoint yang dipilih adalah checkpoint pretraining Qwen/Qwen3-14B-Base,
+# bukan varian post-trained Qwen/Qwen3-14B. Detail: docs/decisions/0001-base-model-qwen3-14b-base.md
 project: hyperist
-base_model: null            # TODO(Fase 0): isi id model, mis. "Qwen/..." setelah cek lisensi turunan
-base_model_license: null    # TODO(Fase 0): lisensi yang mengizinkan fine-tune + redistribusi
-target_parameter_count: "7B-9B"
+base_model: "Qwen/Qwen3-14B-Base"
+base_model_license: "Apache-2.0"
+base_model_url: "https://huggingface.co/Qwen/Qwen3-14B-Base"
+base_model_revision: "0b0bd3732e2c374d483664439ea334928b65f304"
+target_parameter_count: "14.8B"
 context_length: 32768
 languages: [en, id, zh-CN]             # zh-TW dievaluasi terpisah di Fase 4

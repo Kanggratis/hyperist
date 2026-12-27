@@ -5,13 +5,19 @@ tidak dimulai sebelum kriteria fase sebelumnya terpenuhi — pipeline yang
 "langsung training" tanpa audit adalah penyebab paling umum hasil yang
 tidak bisa direproduksi.
 
-## Fase 0 — Seleksi base model & audit lisensi (saat ini)
+## Fase 0 — Seleksi base model & audit lisensi (base model terpilih; belum ada training)
 
-- Bandingkan kandidat open-weight (keluarga Qwen, Llama, Mistral, dll.)
-  berdasarkan: lisensi turunan/redistribusi, kualitas Bahasa Indonesia,
-  ukuran (target awal 7B–9B agar bisa diserve lokal), dan panjang konteks.
-- Catat keputusan di `docs/decisions/` (mulai Fase 1) dengan alasan yang
-  bisa diaudit ulang.
+- Base model dikunci: **`Qwen/Qwen3-14B-Base`** (checkpoint pretraining
+  resmi org Qwen; Apache-2.0 terverifikasi di model card + file `LICENSE`
+  Hugging Face). Ia dipilih atas kandidat lain (Qwen, Llama, Mistral, dll.)
+  terutama karena lisensi turunan/redistribusi yang bersih untuk repo
+  publik, dukungan multibahasa termasuk Inggris/Indonesia/中文, coding,
+  dan konteks native 32.768. Varian post-trained `Qwen/Qwen3-14B` sengaja
+  tidak dipakai sebagai base karena Hyperist membentuk perilaku SFT/DPO
+  sendiri.
+- Keputusan, bukti lisensi, dan estimasi hardware dicatat di
+  [docs/decisions/0001-base-model-qwen3-14b-base.md](decisions/0001-base-model-qwen3-14b-base.md)
+  dengan alasan yang bisa diaudit ulang.
 - **Selesai bila:** base model + ukuran + lisensi turunan terpilih dan
   terdokumentasi.
 

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Rencana SFT (Fase 2). Dry-run default; training sungguhan ter-gate Fase 0.
+"""Rencana SFT (Fase 2). Dry-run default; training sungguhan tetap ter-gate.
 
-Script ini sengaja berhenti pada --execute sampai base_model dipilih dan
-lisensi turunan diaudit (configs/base.yaml). Setelah Fase 0 selesai,
-integrasi TRL SFTTrainer ditulis di titik TODO di bawah — jangan klaim
-model terlatih dari script scaffolding ini.
+Base model sudah dikunci di configs/base.yaml (Qwen/Qwen3-14B-Base,
+Apache-2.0) dan --execute tetap mensyaratkan flag konfirmasi audit
+lisensi. Script ini sengaja berhenti pada --execute sampai integrasi
+TRL SFTTrainer ditulis di titik TODO di bawah — jangan klaim model
+terlatih dari script scaffolding ini.
 """
 
 from __future__ import annotations
@@ -37,7 +38,7 @@ def main() -> int:
             )
         raise SystemExit(
             "ERROR: integrasi TRL belum di-wire pada scaffolding Fase 0. "
-            "Isi base_model setelah audit lisensi, lalu implementasikan "
+            "Base model sudah dikunci di configs/base.yaml; implementasikan "
             "SFTTrainer di titik ini (lihat docs/training.md)."
         )
 

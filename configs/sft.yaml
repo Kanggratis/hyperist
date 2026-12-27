@@ -1,5 +1,5 @@
 base: configs/base.yaml
-base_model: null            # TODO(Fase 0): samakan dengan configs/base.yaml
+base_model: "Qwen/Qwen3-14B-Base"  # samakan dengan configs/base.yaml (checkpoint pretraining resmi)
 dataset: data/processed/train.jsonl
 output_dir: runs/sft-v1
 method: lora                # lora | qlora | full  (final setelah Fase 0)
