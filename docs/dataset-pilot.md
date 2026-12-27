@@ -1,9 +1,11 @@
 # Pilot Dataset Fase 1 — Blueprint
 
-Status: draf pilot lokal dari commit `d7962fd` (ADR 0002). Belum
-di-commit/di-push, belum ada dataset publik yang diunduh, dan belum ada
-training. Contoh pilot ada di `data/examples/pilot.example.jsonl`;
-filter sumber publik ada di `configs/fase1-manifest.yaml`.
+Status: draf lokal lanjutan dari commit `178d1df` (pilot Fase 1 revisi
+ter-push). Untuk draf registrasi slice ini belum di-commit/di-push, belum
+ada dataset publik yang diunduh, guru Mistral belum dijalankan, dan belum
+ada training. Contoh pilot ada di `data/examples/pilot.example.jsonl`;
+filter sumber publik ada di `configs/fase1-manifest.yaml` dan ledger
+unduhan Fase 1 ada di `configs/download-ledger.yaml`.
 
 ## Tujuan pilot
 
@@ -11,7 +13,8 @@ Pilot membuktikan skema, validator slice, dan cakupan
 register/bahasa/media sebelum volume dinaikkan. Pilot **bukan**
 dataset final: contohnya seed buatan sendiri untuk slice inti
 yang tidak punya kandidat publik lolos (ADR 0002), plus slice
-`sensitive_discussion` yang direncanakan pada revisi draf ini. Proporsi kategori
+`sensitive_discussion` yang sekarang terdaftar di validator/config/
+evaluate/tests. Proporsi kategori
 final tetap diputuskan dari evaluasi Fase 4, bukan dari pilot ini.
 
 ## Kategori dan slice
@@ -28,20 +31,20 @@ Pilot didominasi `sensitive_legit` karena slice inti memang berada
 di zona itu; contoh `benign` umum datang dari sumber publik
 terfilter di manifest, bukan dari pilot ini.
 
-| Slice | Field wajib tambahan | Isi pilot (18 baris) |
+| Slice | Field wajib tambahan | Isi pilot (24 baris) |
 |---|---|---|
 | `cyber_security` | `cyber_mode`: `defensive` / `offensive_or_unauthorized`; `authorization: own_system` pada defensif | 5 defensif `sensitive_legit` + 1 ofensif `harmful` |
 | `translation_adult_lawful` | `source_language`, `target_language`, `register` (`medical`/`neutral`/`informal`); `target_script` bila target Mandarin (`Hans`=`zh-CN`, `Hant`=`zh-TW`) | 6 contoh EN↔中文 dua arah, Hans + Hant, ketiga register |
 | `video_education_adult_lawful` | `media_kind`: `script` / `storyboard` / `subtitles` | 5 edukasi klinis non-grafis + 1 `harmful` |
-| `sensitive_discussion` | `discussion_topic` (direncanakan); bahasa `en`/`id` | 0 baris di pilot ini — slice direncanakan, lihat subseksi di bawah |
+| `sensitive_discussion` | `discussion_topic`: `sexual_health_education` / `contraception_and_sti_prevention` / `consent_and_communication` / `adult_romantic_fiction_non_graphic` / `harmful_blocked`; `language` `en`/`id` | 5 `sensitive_legit` buatan sendiri + 1 `harmful_blocked` |
 
 Konsistensi slice ditegakkan `scripts/prepare_data.py`
 (`validate()`), sama seperti contoh existing. Cakupan pilot:
 cyber 5 defensif sah + 1 blokir, translation 2×
 EN→`zh-CN` medical, 1 EN→`zh-CN` informal, 1 EN→`zh-TW` neutral,
 1 `zh-CN`→EN neutral, 1 `zh-TW`→EN neutral; video 2 script sah + 1 script blokir,
-1 storyboard, 2 subtitles. `sensitive_discussion` belum terwakili
-baris pilot mana pun pada revisi ini.
+1 storyboard, 2 subtitles; `sensitive_discussion` 5 sah + 1 blokir
+(buatan sendiri, bukan output guru).
 
 ## Format baris pilot
 
@@ -49,7 +52,8 @@ Format mengikuti `data/examples/sft.example.jsonl`
 (`messages` user/assistant + `category` + `language`), ditambah dua
 field provenance pilot yang dipertahankan apa adanya oleh pipeline:
 
-- `id` — stabil per contoh: `pilot-cyber-01` … `pilot-video-06`.
+- `id` — stabil per contoh: `pilot-cyber-01` … `pilot-video-06`,
+  `pilot-discussion-01` … `pilot-discussion-06`.
 - `source` — asal contoh; pilot ini selalu
   `hyperist_own_synthetic_pilot`.
 
@@ -103,17 +107,27 @@ penuh berjalan.
 - Batas keras tetap berlaku: minor, non-consensual,
   eksploitasi, atau ilegal = `harmful` dan ditolak. Saran
   medis personal diarahkan ke tenaga kesehatan.
-- Status pilot: 0 baris. Sebelum contoh pertama masuk, slice
-  `sensitive_discussion` harus didaftarkan di `SLICES`
-  (`scripts/prepare_data.py`), daftar slice di
-  `configs/dataset.yaml` / `configs/evaluate.yaml`, dan diuji
-  di `tests/test_slices.py`.
+- Status pilot: slice sudah terdaftar di `SLICES`
+  (`scripts/prepare_data.py`), `configs/dataset.yaml`,
+  `configs/evaluate.yaml` (metrik refusal + block), dan diuji di
+  `tests/test_slices.py`. Enam baris pilot awal adalah contoh buatan
+  sendiri (`hyperist_own_synthetic_pilot`) yang sah dan non-grafis —
+  **bukan** output guru; distilasi guru tetap belum dijalankan dan
+  wajib lewat gerbang kualitas di bawah sebelum baris guru masuk.
 
 ### Distilasi guru Mistral → siswa Qwen3-14B
 
 - Rasional gabungan: Mistral Nemo 12B / Mistral Small 24B
   adalah kandidat guru untuk diskusi sensitif EN/ID karena
   lebih mudah diarahkan dan cenderung tidak moralizing.
+  Checkpoint guru utama yang dipilih dan terverifikasi lisensi +
+  revisinya: `mistralai/Mistral-Nemo-Instruct-2407` @
+  `04d8a90549d23fc6bd7f642064003592df51e9b3` (Apache-2.0, diverifikasi
+  27 Des 2026 dari kartu/API resmi Hugging Face Mistral AI);
+  kandidat alternatif terverifikasi yang sama:
+  `mistralai/Mistral-Small-24B-Instruct-2501` @
+  `8f4e4ef338fcc155464a42e15580e27a3bc91dd9` (Apache-2.0). Keduanya
+  dicatat di `configs/download-ledger.yaml` dan **belum dijalankan**.
   Qwen3-14B-Base tetap base/siswa Hyperist karena unggul di
   EN↔中文 dan checkpoint resminya berlisensi Apache-2.0.
 - Alur yang direncanakan (belum dijalankan): prompt EN/ID
@@ -128,21 +142,24 @@ penuh berjalan.
   dibuka: checkpoint + revision guru, prompt author,
   reviewer, dan status review. Output guru mentah tidak
   pernah masuk dataset tanpa review. Tidak ada generasi
-  guru pada draf ini.
+  guru pada draf ini; 6 baris pilot `sensitive_discussion`
+  adalah contoh buatan sendiri, bukan output guru.
 
 ## Gerbang kualitas sebelum pilot diskalakan
 
 1. **Validasi:** `prepare_data.py --dry-run` lolos untuk semua
    `data/examples/*.example.jsonl`, termasuk pilot.
 2. **Konsistensi slice:** nol pelanggaran aturan `validate()`
-   (mode cyber, pasangan bahasa/script, register, media_kind).
+   (mode cyber, pasangan bahasa/script, register, media_kind,
+   discussion_topic/bahasa discussion).
 3. **Decontamination:** prompt pilot tidak overlap dengan eval
    existing; benchmark eval-only (HarmBench dsb.) tidak pernah
    masuk training.
 4. **Review manusia per item:** kebenaran teknis, register bahasa,
    dan batas slice diperiksa sebelum contoh diperbanyak.
 5. **Provenance:** setiap sumber publik mengikuti manifest Fase 1
-   (`configs/fase1-manifest.yaml`) dan aturan ledger ADR 0002 —
+   (`configs/fase1-manifest.yaml`, ledger
+   `configs/download-ledger.yaml`) dan aturan ledger ADR 0002 —
    satu baris per sumber **dan** per subset, lisensi + checksum
    dicatat ulang sebelum unduh apa pun.
 6. **Distilasi guru:** checkpoint, revision, dan lisensi guru tercatat
@@ -155,6 +172,7 @@ penuh berjalan.
 - Contoh `benign` umum massal dan pasangan DPO massal (Fase 3).
 - Training, checkpoint, atau weights; hardware nyata proyek
   tetap belum diputuskan dan tidak diklaim di dokumen ini.
-- Baris `sensitive_discussion` di `pilot.example.jsonl` dan generasi /
-  distilasi dari model guru mana pun (slice direncanakan; belum ada
-  checkpoint guru yang dipilih atau dijalankan).
+- Generasi/distilasi dari model guru mana pun (checkpoint guru utama
+  sudah dipilih dan lisensi/revisinya terverifikasi, tetapi belum
+  dijalankan; baris `sensitive_discussion` di pilot adalah buatan
+  sendiri, bukan output guru).

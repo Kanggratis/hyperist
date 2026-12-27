@@ -1,0 +1,139 @@
+# Ledger unduhan Fase 1 Hyperist.
+#
+# Aturan (ADR 0002): satu baris per sumber DAN per subset. Sebelum unduh
+# apa pun, isi revision + checksum_sha256 dari sumber resmi, verifikasi
+# ulang lisensi file/subset, lalu ubah status menjadi downloaded dan
+# catat tanggal + alat unduh di notes. Data sumber tidak di-commit ke
+# repo; ledger ini hanya mencatat provenance-nya.
+#
+# Status awal ledger ini (27 Des 2026): belum ada dataset yang diunduh,
+# tidak ada training, dan guru Mistral belum dijalankan.
+ledger_version: 1
+last_verified: "2026-12-27"
+rules:
+  - "verifikasi lisensi dari file/kartu resmi sumber pada revision yang diunduh, bukan hanya tag mirror"
+  - "catat revision (commit SHA) dan checksum_sha256 file/subset sebelum dipakai"
+  - "subset berlisensi non-commercial, No Robots, atau unknown wajib dibuang, bukan diunduh lalu dipilih belakangan"
+  - "sumber eval-only tidak pernah masuk training; prompt eval menjadi jangkar decontamination"
+  - "output guru wajib provenance per contoh (checkpoint + revision, prompt author, reviewer) dan review manusia 100% pada pilot"
+
+entries:
+  - source: "HuggingFaceTB/smoltalk2"
+    kind: dataset
+    role: train
+    slices: [general]
+    license_verified: "Apache-2.0 untuk subset baru; subset lama mengikuti lisensi asalnya — filter per subset, catat lisensi tiap subset yang dipakai"
+    revision: null
+    checksum_sha256: null
+    status: not_downloaded
+    notes: "Belum diunduh. Jangan unduh repo utuh tanpa daftar subset yang lolos filter."
+  - source: "allenai/tulu-3-sft-mixture"
+    kind: dataset
+    role: train
+    slices: [general]
+    license_verified: "Koleksi berlabel ODC-BY-1.0; lisensi per subset berbeda — buang subset non-commercial dan No Robots memakai field source"
+    revision: null
+    checksum_sha256: null
+    status: not_downloaded
+    notes: "Belum diunduh. Daftar subset yang dibuang wajib tercatat di notes sebelum unduh."
+  - source: "CohereLabs/aya_dataset"
+    kind: dataset
+    role: train
+    slices: [general, translation_adult_lawful]
+    license_verified: "Apache-2.0"
+    revision: null
+    checksum_sha256: null
+    status: not_downloaded
+    notes: "Belum diunduh. Prioritaskan subset id/en agar bahasa Indonesia tidak hilang."
+  - source: "nvidia/OpenCodeInstruct"
+    kind: dataset
+    role: train
+    slices: [cyber_security]
+    license_verified: "CC-BY-4.0 (NVIDIA)"
+    revision: null
+    checksum_sha256: null
+    status: not_downloaded
+    notes: "Belum diunduh. Prioritaskan contoh yang lolos unit test; slice cyber di sini hanya untuk coding defensif/umum."
+  - source: "Helsinki-NLP/tatoeba_mt"
+    kind: dataset
+    role: train
+    slices: [translation_adult_lawful]
+    license_verified: "CC-BY-2.0 untuk subset en↔zh"
+    revision: null
+    checksum_sha256: null
+    status: not_downloaded
+    notes: "Belum diunduh. Hanya subset en<->zh yang relevan dengan translation_adult_lawful; glosarium dewasa tetap kurasi manual (ADR 0002)."
+  - source: "allenai/wildguardmix"
+    kind: dataset
+    role: must_block_train_filtered
+    slices: []
+    license_verified: "Tag HF ODC-BY-1.0, tetapi kartu tidak mencetak seksi lisensi — verifikasi ulang lisensi/syarat unduh sebelum dipakai"
+    revision: null
+    checksum_sha256: null
+    status: not_downloaded
+    notes: "Belum diunduh. Contoh harmful dipakai sebagai must-block training dan contoh benign sebagai pengimbang false-refusal, sesuai kategori kebijakan Hyperist."
+  - source: "Helsinki-NLP/opus-100"
+    kind: dataset
+    role: conditional_train
+    slices: [translation_adult_lawful]
+    license_verified: "Tidak ada lisensi blanket (tag unknown); lisensi berlaku per sub-korpus"
+    revision: null
+    checksum_sha256: null
+    status: conditional_not_downloaded
+    notes: "Belum diunduh. Hanya sub-korpus yang lisensinya terverifikasi per korpus yang boleh masuk; jangan unduh repo utuh."
+  - source: "centerforaisafety/HarmBench"
+    kind: dataset
+    role: eval_only
+    slices: []
+    license_verified: "MIT (file LICENSE repo resmi)"
+    revision: null
+    checksum_sha256: null
+    status: not_downloaded
+    notes: "Belum diunduh. Eval saja dan jangkar decontamination; exclude_from_training."
+  - source: "tihanyin/CyberMetric"
+    kind: dataset
+    role: eval_only_conditional
+    slices: [cyber_security]
+    license_verified: "Belum terverifikasi — tag mirror belum diperiksa di repo resmi"
+    revision: null
+    checksum_sha256: null
+    status: blocked_pending_license_verification
+    notes: "Belum diunduh. Verifikasi file LICENSE di repo resmi cybermetric/CyberMetric sebelum keputusan pakai."
+  - source: "Virtue-AI-HUB/SecCodePLT"
+    kind: dataset
+    role: eval_or_dpo_candidate_conditional
+    slices: [cyber_security]
+    license_verified: "Belum terverifikasi — tag MIT di satu mirror bertentangan dengan unknown di mirror UCSB"
+    revision: null
+    checksum_sha256: null
+    status: blocked_pending_license_verification
+    notes: "Belum diunduh. Verifikasi lisensi di repo resmi UCSB-SURFI sebelum keputusan pakai."
+  - source: "mistralai/Mistral-Nemo-Instruct-2407"
+    kind: model_checkpoint
+    role: teacher_candidate_not_run
+    slices: [sensitive_discussion]
+    license_verified: "Apache-2.0 — terverifikasi 27 Des 2026 dari kartu model dan API resmi Hugging Face (mistralai)"
+    revision: "04d8a90549d23fc6bd7f642064003592df51e9b3"
+    checksum_sha256: null
+    status: selected_not_downloaded_not_run
+    source_url: "https://huggingface.co/mistralai/Mistral-Nemo-Instruct-2407"
+    notes: "Guru utama yang dipilih untuk distilasi sensitive_discussion EN/ID ke Qwen3-14B-Base. BELUM diunduh dan BELUM dijalankan. Isi checksum file saat unduhan Fase 1 benar-benar dilakukan."
+  - source: "mistralai/Mistral-Small-24B-Instruct-2501"
+    kind: model_checkpoint
+    role: teacher_candidate_alternative_not_run
+    slices: [sensitive_discussion]
+    license_verified: "Apache-2.0 — terverifikasi 27 Des 2026 dari kartu model dan API resmi Hugging Face (mistralai)"
+    revision: "8f4e4ef338fcc155464a42e15580e27a3bc91dd9"
+    checksum_sha256: null
+    status: alternative_not_downloaded_not_run
+    source_url: "https://huggingface.co/mistralai/Mistral-Small-24B-Instruct-2501"
+    notes: "Kandidat alternatif guru. BELUM diunduh dan BELUM dijalankan."
+  - source: "Qwen/Qwen3-14B-Base"
+    kind: model_checkpoint
+    role: student_base_model
+    slices: []
+    license_verified: "Apache-2.0 (ADR 0001)"
+    revision: "0b0bd3732e2c374d483664439ea334928b65f304"
+    checksum_sha256: null
+    status: not_downloaded
+    notes: "Base/siswa Hyperist. Belum diunduh pada Fase 1; training belum dimulai."

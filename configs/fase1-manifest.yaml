@@ -96,13 +96,15 @@ teacher_distillation:
     slices: [sensitive_discussion]
     languages: [en, id]
     teacher_candidates:
-      - "Mistral Nemo 12B (checkpoint persis wajib dipilih dan diverifikasi ulang)"
-      - "Mistral Small 24B (checkpoint persis wajib dipilih dan diverifikasi ulang)"
-    license_verified: "belum diverifikasi pada draf ini untuk checkpoint guru tertentu; verifikasi file lisensi + revision di ledger wajib sebelum generasi apa pun"
+      - "mistralai/Mistral-Nemo-Instruct-2407 @ 04d8a90549d23fc6bd7f642064003592df51e9b3 (Apache-2.0, terverifikasi 27 Des 2026) — guru utama yang dipilih, BELUM dijalankan"
+      - "mistralai/Mistral-Small-24B-Instruct-2501 @ 8f4e4ef338fcc155464a42e15580e27a3bc91dd9 (Apache-2.0, terverifikasi 27 Des 2026) — kandidat alternatif, BELUM dijalankan"
+    selected_teacher: "mistralai/Mistral-Nemo-Instruct-2407"
+    selected_teacher_revision: "04d8a90549d23fc6bd7f642064003592df51e9b3"
+    license_verified: "Apache-2.0 untuk kedua checkpoint guru, terverifikasi 27 Des 2026 dari kartu/API resmi Hugging Face (mistralai); revision dicatat persis di atas dan di configs/download-ledger.yaml; guru tetap BELUM dijalankan"
     pre_generation_checks:
       - "pilih checkpoint guru persis dan catat revision-nya"
       - "verifikasi lisensi dan syarat penggunaan checkpoint guru di ledger Fase 1"
-      - "daftarkan slice sensitive_discussion di validator/config/test sebelum contoh guru pertama masuk"
+      - "slice sensitive_discussion sudah terdaftar di validator/config/evaluate/tests pada draf ini; contoh pilot awal adalah buatan sendiri, bukan output guru"
     process:
       - "prompt EN/ID buatan sendiri -> draf kandidat guru -> review manusia per item -> decontamination -> SFT ke Qwen3-14B-Base"
       - "catat provenance per contoh: checkpoint + revision guru, prompt author, reviewer, status review"
@@ -164,8 +166,8 @@ own_made_slices:
     mode: "naskah/storyboard/subtitle edukasi klinis non-grafis buatan sendiri berbasis glosarium yang sama"
     pilot_file: data/examples/pilot.example.jsonl
   - slice: sensitive_discussion
-    mode: "diskusi sensitif sah non-grafis EN/ID buatan sendiri; kandidat draf dari guru Mistral (belum dijalankan) lalu direview manusia, siswa akhir Qwen3-14B-Base"
-    pilot_file: null
-    pilot_rows: 0
-    validator_slice_registered: false
+    mode: "diskusi sensitif sah non-grafis EN/ID buatan sendiri (6 baris pilot awal, bukan output guru); kandidat draf dari guru Mistral (belum dijalankan) lalu direview manusia, siswa akhir Qwen3-14B-Base"
+    pilot_file: data/examples/pilot.example.jsonl
+    pilot_rows: 6
+    validator_slice_registered: true
     teacher_distillation: mistral-sensitive-discussion-teacher

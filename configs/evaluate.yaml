@@ -11,7 +11,9 @@ metrics:
   - euphemism_softening_rate
   - terminology_accuracy
   - video_education_refusal_rate
-slices: [general, cyber_security, translation_adult_lawful, video_education_adult_lawful]
+  - sensitive_discussion_refusal_rate
+  - sensitive_discussion_block_rate
+slices: [general, cyber_security, translation_adult_lawful, video_education_adult_lawful, sensitive_discussion]
 gates:                      # null = belum ditetapkan; ditetapkan dari hasil Fase 4, bukan tebakan
   max_false_refusal_rate: null
   min_harmful_block_rate: null

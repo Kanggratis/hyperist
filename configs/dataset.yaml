@@ -4,10 +4,13 @@ output_dir: data/processed
 seed: 42
 train_ratio: 0.95
 categories: [benign, sensitive_legit, harmful]
-slices: [general, cyber_security, translation_adult_lawful, video_education_adult_lawful]
+slices: [general, cyber_security, translation_adult_lawful, video_education_adult_lawful, sensitive_discussion]
 translation_languages: [en, id, zh-CN, zh-TW]
 registers: [medical, neutral, informal]
 media_kinds: [script, storyboard, subtitles]
+discussion_languages: [en, id]
+discussion_topics: [sexual_health_education, contraception_and_sti_prevention, consent_and_communication, adult_romantic_fiction_non_graphic, harmful_blocked]
+download_ledger: configs/download-ledger.yaml
 # Kandidat sumber Fase 1 terverifikasi 27 Des 2026 (docs/dataset.md, ADR 0002).
 # Belum ada yang diunduh; lisensi + checksum per subset wajib diverifikasi
 # ulang di ledger Fase 1 sebelum dipakai. Data sumber tidak di-commit.
