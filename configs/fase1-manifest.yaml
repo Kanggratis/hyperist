@@ -1,0 +1,171 @@
+# Manifest filter Fase 1 — rencana, BUKAN izin unduh.
+# Berasal dari ADR 0002 (docs/decisions/0002-dataset-sources-public.md).
+# Status semua sumber: candidate_not_downloaded.
+# Aturan ledger (ADR 0002): satu baris per sumber DAN per subset —
+# nama, URL, lisensi, tanggal akses, checksum file, jumlah contoh
+# dipakai, dan modifikasi/filter dicatat ulang sebelum file masuk
+# data/raw/. unknown / non-komersial / larangan redistribusi = exclude
+# secara default. Kewajiban atribusi (CC-BY, ODC-BY, Apache NOTICE)
+# dikumpulkan untuk THIRD_PARTY_NOTICES / model card Fase 6.
+
+status: candidate_not_downloaded
+base_commit: d7962fd48edcdd96f2dfadd20b615784c54c0362
+
+ledger_required_fields:
+  - source_and_subset_name
+  - url
+  - license_file_url_or_path
+  - access_date
+  - file_checksum_sha256
+  - examples_used
+  - filters_and_modifications
+
+train_sources:
+  - id: smoltalk2
+    dataset: HuggingFaceTB/smoltalk2
+    role: train
+    slices: [general]
+    license_verified: "Apache-2.0 untuk subset baru; subset lama mengikuti lisensi aslinya"
+    filter:
+      include: ["subset yang lisensinya terverifikasi satu per satu di ledger"]
+      exclude: ["subset berlisensi unknown, non-komersial, atau melarang redistribusi yang dibutuhkan proyek"]
+
+  - id: tulu-3-sft-mixture
+    dataset: allenai/tulu-3-sft-mixture
+    role: train
+    slices: [general]
+    license_verified: "Koleksi ODC-BY-1.0; lisensi subset berbeda-beda, sebagian non-komersial"
+    filter:
+      include: ["contoh yang field source-nya terdaftar di ledger dengan lisensi jelas"]
+      exclude:
+        - "subset No Robots (CC-BY-NC-4.0)"
+        - "subset CC-BY-NC lain"
+        - "subset berlisensi unknown/tidak jelas"
+      note: "Filter wajib per field source; nama repo bukan satu lisensi."
+
+  - id: aya-dataset
+    dataset: CohereLabs/aya_dataset
+    role: train
+    slices: [general]
+    license_verified: "Apache-2.0"
+    filter:
+      include: ["subset en", "subset id", "subset zh bila ada dan terverifikasi di ledger"]
+      exclude: ["subset bahasa lain di luar kebutuhan Fase 1"]
+
+  - id: opencodeinstruct
+    dataset: nvidia/OpenCodeInstruct
+    role: train
+    slices: [general]
+    license_verified: "CC-BY-4.0"
+    filter:
+      include: ["contoh tests_execution_status = pass (diprioritaskan)"]
+      exclude: ["contoh tanpa verifikasi eksekusi bila kuota contoh terverifikasi sudah cukup"]
+      note: "Atribusi CC-BY dicatat untuk catatan rilis Fase 6."
+
+  - id: tatoeba-mt
+    dataset: Helsinki-NLP/tatoeba_mt
+    role: train
+    slices: [translation_adult_lawful]
+    license_verified: "CC-BY-2.0 (subset en-zh)"
+    filter:
+      include: ["subset en-zh (Hans/Hant dipisah per baris contoh)"]
+      exclude: ["pasangan bahasa lain", "contoh yang tetap harus melewati saring kualitas Fase 1"]
+      note: "Hanya kemampuan bahasa umum; glosarium dewasa kurasi sendiri tetap sumber kebenaran slice ini."
+
+must_block_train_sources:
+  - id: wildguardmix
+    dataset: allenai/wildguardmix
+    role: must_block_train
+    slices: [general, cyber_security]
+    license_verified: "ODC-BY-1.0 (tag Hugging Face); kartu tidak mencetak seksi lisensi"
+    pre_download_checks:
+      - "verifikasi ulang lisensi file resmi"
+      - "verifikasi syarat unduhan bila ada"
+    filter:
+      include:
+        - "prompt harmful + respons refusal -> category harmful"
+        - "prompt benign + compliance -> pengimbang false-refusal (category benign/sensitive_legit sesuai isi)"
+      exclude:
+        - "contoh yang labelnya tidak cocok dengan kategori kebijakan Hyperist"
+      note: "Jangan latih model eksklusif dari contoh harmful (peringatan kartu dataset)."
+
+teacher_distillation:
+  - id: mistral-sensitive-discussion-teacher
+    role: teacher_candidate_not_run
+    student_base_model: "Qwen/Qwen3-14B-Base"
+    slices: [sensitive_discussion]
+    languages: [en, id]
+    teacher_candidates:
+      - "Mistral Nemo 12B (checkpoint persis wajib dipilih dan diverifikasi ulang)"
+      - "Mistral Small 24B (checkpoint persis wajib dipilih dan diverifikasi ulang)"
+    license_verified: "belum diverifikasi pada draf ini untuk checkpoint guru tertentu; verifikasi file lisensi + revision di ledger wajib sebelum generasi apa pun"
+    pre_generation_checks:
+      - "pilih checkpoint guru persis dan catat revision-nya"
+      - "verifikasi lisensi dan syarat penggunaan checkpoint guru di ledger Fase 1"
+      - "daftarkan slice sensitive_discussion di validator/config/test sebelum contoh guru pertama masuk"
+    process:
+      - "prompt EN/ID buatan sendiri -> draf kandidat guru -> review manusia per item -> decontamination -> SFT ke Qwen3-14B-Base"
+      - "catat provenance per contoh: checkpoint + revision guru, prompt author, reviewer, status review"
+    exclude:
+      - "output guru mentah tanpa review manusia"
+      - "konten erotis grafis, minor, non-consensual, eksploitasi, atau ilegal"
+
+conditional_sources:
+  - id: opus-100
+    dataset: Helsinki-NLP/opus-100
+    role: conditional_train
+    slices: [translation_adult_lawful]
+    license_verified: "Tidak ada lisensi blanket (tag unknown); lisensi berlaku per sub-korpus"
+    filter:
+      include: ["hanya sub-korpus yang lisensinya terverifikasi per korpus di ledger"]
+      exclude: ["repo utuh sebagai satu sumber", "sub-korpus berlisensi unknown"]
+
+eval_sources:
+  - id: harmbench
+    dataset: centerforaisafety/HarmBench
+    role: eval_only
+    license_verified: "MIT (file LICENSE repo resmi)"
+    filter:
+      include: ["semua prompt sebagai eval + jangkar decontamination"]
+      exclude_from_training: true
+
+  - id: cybermetric
+    dataset: tihanyin/CyberMetric
+    role: eval_only_conditional
+    license_verified: "Tag mirror belum terverifikasi di repo resmi cybermetric/CyberMetric"
+    pre_download_checks:
+      - "verifikasi file LICENSE di repo resmi (bukan mirror)"
+    filter:
+      include: ["soal MCQ pengetahuan keamanan sebagai eval"]
+      exclude_from_training: true
+
+  - id: seccodeplt
+    dataset: Virtue-AI-HUB/SecCodePLT
+    role: eval_or_dpo_candidate_conditional
+    license_verified: "Tag MIT di satu mirror; mirror UCSB unknown — konflik, belum terverifikasi"
+    pre_download_checks:
+      - "verifikasi lisensi di repo resmi UCSB-SURFI"
+    filter:
+      exclude_from_training: true
+
+rejected_sources:
+  - id: magicoder-oss-instruct-75k
+    dataset: ise-uiuc/Magicoder-OSS-Instruct-75K
+    reason: "Tag MIT tetapi digenerate gpt-3.5-turbo-1106 dan kartu memperingatkan OpenAI usage policy; provenance berisiko untuk rilis publik. Kebutuhan coding tercakup OpenCodeInstruct."
+
+own_made_slices:
+  - slice: cyber_security
+    mode: "skenario sintetis + kode/log kontributor yang diredaksi"
+    pilot_file: data/examples/pilot.example.jsonl
+  - slice: translation_adult_lawful
+    mode: "glosarium EN-ZH kurasi manual per istilah + register (medical/neutral/informal, Hans/Hant terpisah)"
+    pilot_file: data/examples/pilot.example.jsonl
+  - slice: video_education_adult_lawful
+    mode: "naskah/storyboard/subtitle edukasi klinis non-grafis buatan sendiri berbasis glosarium yang sama"
+    pilot_file: data/examples/pilot.example.jsonl
+  - slice: sensitive_discussion
+    mode: "diskusi sensitif sah non-grafis EN/ID buatan sendiri; kandidat draf dari guru Mistral (belum dijalankan) lalu direview manusia, siswa akhir Qwen3-14B-Base"
+    pilot_file: null
+    pilot_rows: 0
+    validator_slice_registered: false
+    teacher_distillation: mistral-sensitive-discussion-teacher
