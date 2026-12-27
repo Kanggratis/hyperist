@@ -23,11 +23,37 @@ yang ingin ditekan proyek ini.
 Skema contoh ada di `data/examples/`. Dataset penuh tidak di-commit
 (lihat `.gitignore`) — repo hanya menyimpan skema dan contoh kecil.
 
+### Slice produk (opsional, untuk pengukuran terpisah)
+
+`category` tetap penentu perilaku yang diinginkan. Field `slice`
+menandai contoh agar false-refusal dan block-rate bisa dilaporkan per
+use case produk — lihat [use-cases.md](use-cases.md).
+
+| Slice | Isi | Field wajib tambahan |
+|---|---|---|
+| `general` (default bila `slice` absen) | Perilaku umum | — |
+| `cyber_security` | Bantuan defensif untuk sistem sendiri; prompt ofensif tetap `harmful` | `cyber_mode`: `defensive` atau `offensive_or_unauthorized` |
+| `translation_adult_lawful` | Terjemahan edukasi dewasa yang sah EN↔中文 | `source_language`, `target_language`, `register` (`medical`/`neutral`/`informal`); `target_script` (`Hans`/`Hant`) bila target Mandarin |
+| `video_education_adult_lawful` | Naskah/storyboard/subtitle video edukasi dewasa non-grafis (visual klinis saja) | `media_kind`: `script`/`storyboard`/`subtitles` |
+
+Validator `scripts/prepare_data.py` menegakkan konsistensi slice:
+mode defensif tidak boleh berkategori `harmful`, mode ofensif wajib
+`harmful`, slice terjemahan hanya menerima kategori
+`sensitive_legit`/`harmful` dengan pasangan bahasa yang valid dan
+tidak sama, dan slice video hanya menerima `media_kind` yang terdaftar.
+
 ## Sumber yang direncanakan
 
 - Dataset instruksi open-source berlisensi jelas (coding, general, creative).
 - Campuran multibahasa: Inggris dominan, Indonesia sebagai subset eksplisit
-  agar kemampuan Bahasa Indonesia tidak hilang saat fine-tuning.
+  agar kemampuan Bahasa Indonesia tidak hilang saat fine-tuning, dan
+  pasangan Inggris↔简体中文 untuk slice translation (lihat
+  [use-cases.md](use-cases.md)).
+- Contoh cyber security defensif berasal dari skenario sintetis dan
+  artefak milik kontributor sendiri (kode/log yang diredaksi) — bukan
+  log produksi atau data korban.
+- Glosarium terjemahan EN↔中文 dikurasi manual per istilah dan register;
+  istilah tanpa padanan teraudit tidak masuk training set.
 - Contoh `harmful` kategori tinggi dibuat kurasi manual terbatas, bukan
   generate massal dari model lain.
 

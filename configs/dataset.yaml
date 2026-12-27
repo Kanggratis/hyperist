@@ -4,3 +4,7 @@ output_dir: data/processed
 seed: 42
 train_ratio: 0.95
 categories: [benign, sensitive_legit, harmful]
+slices: [general, cyber_security, translation_adult_lawful, video_education_adult_lawful]
+translation_languages: [en, id, zh-CN, zh-TW]
+registers: [medical, neutral, informal]
+media_kinds: [script, storyboard, subtitles]

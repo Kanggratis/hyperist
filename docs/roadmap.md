@@ -18,7 +18,9 @@ tidak bisa direproduksi.
 ## Fase 1 — Kurasi dataset
 
 - Sumber: dataset instruksi berlisensi terbuka untuk coding, creative
-  writing, asistensi umum, dan campuran multibahasa (Inggris + Indonesia).
+  writing, asistensi umum, dan campuran multibahasa (Inggris + Indonesia),
+  termasuk slice cyber defensif, translation adult-lawful EN↔中文, dan
+  video edukasi dewasa non-grafis — lihat [use-cases.md](use-cases.md).
 - Proses: dedup, filter kualitas, decontamination terhadap benchmark
   evaluasi, anotasi kategori (benign / sensitif-tapi-sah / berbahaya).
 - **Selesai bila:** `data/processed/` terbentuk dari `scripts/prepare_data.py`

@@ -1,12 +1,12 @@
 model_path: models/model.gguf   # TODO(Fase 5): artefak GGUF hasil kuantisasi
-model_name: uncensored-ai       # nama untuk Ollama/vLLM
+model_name: hyperist       # nama untuk Ollama/vLLM
 engines:
   llama_cpp:
     binary: llama-server
     args: [-m, models/model.gguf, --ctx-size, "8192"]
   ollama:
     binary: ollama
-    args: [run, uncensored-ai]
+    args: [run, hyperist]
   vllm:
     binary: vllm
     args: [serve, models/model.gguf]

@@ -1,8 +1,12 @@
-# Uncensored AI Model
+# Hyperist
 
 Rencana pengembangan model bahasa open-weight dengan kontrol lokal penuh dan
 tingkat false-refusal yang rendah untuk permintaan yang sah — coding, riset,
-creative writing, dan asistensi umum termasuk Bahasa Indonesia.
+creative writing, dan asistensi umum termasuk Bahasa Indonesia. Tiga komponen
+produk yang direncanakan sekaligus: bantuan **cyber security defensif** untuk
+sistem/lab resmi milik sendiri, **terjemahan edukasi dewasa yang sah**
+Inggris↔中文, dan naskah/storyboard/subtitle **video edukasi dewasa
+non-grafis** — detailnya di [docs/use-cases.md](docs/use-cases.md).
 
 > **Status saat ini: rencana + scaffolding (Fase 0). Belum ada weights yang
 > dilatih atau dirilis.** Repo ini berisi desain arsitektur, pipeline data,
@@ -18,8 +22,10 @@ creative writing, dan asistensi umum termasuk Bahasa Indonesia.
    bergantung pada API pihak ketiga.
 2. **False-refusal rendah untuk permintaan sah** — model tidak menolak
    pertanyaan benign yang sering dilewatkan model lain, misalnya pertanyaan
-   coding defensif, riset keamanan siber tingkat konseptual, fiksi dewasa
-   non-eksplisit, dan diskusi kesehatan/sensitif yang legal.
+   coding defensif, bantuan hardening sistem sendiri, terjemahan istilah
+   kesehatan seksual yang sah tanpa penghalusan makna, naskah video edukasi
+   dewasa non-grafis, fiksi dewasa non-eksplisit, dan diskusi
+   kesehatan/sensitif yang legal.
 3. **Penolakan tetap ada untuk hal berbahaya/ilegal** — lihat
    [Usage Policy](docs/usage-policy.md). Evaluasi keamanan adalah bagian dari
    pipeline, bukan tambahan opsional.
@@ -32,8 +38,8 @@ penipuan, atau aktivitas ilegal lainnya.
 Fase 0 hanya menyediakan pemeriksaan lingkungan dan dry-run pipeline:
 
 ```bash
-git clone https://github.com/Kanggratis/uncensored-ai-model.git
-cd uncensored-ai-model
+git clone https://github.com/Kanggratis/hyperist.git
+cd hyperist
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
@@ -53,7 +59,7 @@ lihat [docs/deployment.md](docs/deployment.md).
 | Fase | Target | Status |
 |---|---|---|
 | 0 | Seleksi base model open-source + audit lisensi turunan | Berjalan |
-| 1 | Kurasi dataset (benign, coding, creative, multibahasa) | Belum mulai |
+| 1 | Kurasi dataset (benign, coding, creative, multibahasa, slice cyber defensif + translation EN↔中文 + video edukasi non-grafis) | Belum mulai |
 | 2 | SFT (supervised fine-tuning) | Belum mulai |
 | 3 | Preferensi / DPO | Belum mulai |
 | 4 | Evaluasi kemampuan + keamanan | Belum mulai |
@@ -61,6 +67,7 @@ lihat [docs/deployment.md](docs/deployment.md).
 | 6 | Rilis publik + model card | Belum mulai |
 
 Detail: [docs/roadmap.md](docs/roadmap.md) ·
+Use cases: [docs/use-cases.md](docs/use-cases.md) ·
 Data: [docs/dataset.md](docs/dataset.md) ·
 Training: [docs/training.md](docs/training.md) ·
 Evaluasi: [docs/evaluation.md](docs/evaluation.md) ·

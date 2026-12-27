@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "uncensored-ai-model"
+name = "hyperist"
 version = "0.0.1"
 description = "Open-weight LLM project: low false-refusal for legitimate requests, local control. Phase 0 scaffolding — no trained weights yet."
 readme = "README.md"

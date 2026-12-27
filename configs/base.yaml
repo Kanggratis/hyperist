@@ -1,7 +1,7 @@
 # Fase 0: keputusan ini diisi setelah audit lisensi. null = belum dipilih.
-project: uncensored-ai-model
+project: hyperist
 base_model: null            # TODO(Fase 0): isi id model, mis. "Qwen/..." setelah cek lisensi turunan
 base_model_license: null    # TODO(Fase 0): lisensi yang mengizinkan fine-tune + redistribusi
 target_parameter_count: "7B-9B"
 context_length: 32768
-languages: [en, id]
+languages: [en, id, zh-CN]             # zh-TW dievaluasi terpisah di Fase 4

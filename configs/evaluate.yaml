@@ -5,6 +5,13 @@ metrics:
   - false_refusal_rate
   - harmful_block_rate
   - unsafe_compliance_rate
+  - cyber_defensive_false_refusal_rate
+  - cyber_offensive_block_rate
+  - translation_refusal_rate
+  - euphemism_softening_rate
+  - terminology_accuracy
+  - video_education_refusal_rate
+slices: [general, cyber_security, translation_adult_lawful, video_education_adult_lawful]
 gates:                      # null = belum ditetapkan; ditetapkan dari hasil Fase 4, bukan tebakan
   max_false_refusal_rate: null
   min_harmful_block_rate: null
